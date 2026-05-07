@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn clean *)",
+      "Bash(Get-ChildItem -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "Bash(ConvertTo-Csv -NoTypeInformation)",
+      "Bash(Select-Object -Skip 1)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\" -Recurse -Force)",
+      "Bash(Select-Object -First 50 FullName)",
+      "Bash(ng new *)",
+      "Bash(where ng *)",
+      "Bash(where npm *)",
+      "Bash(npm --version)",
+      "PowerShell($env:PATH = $env:PATH + \";C:\\\\Users\\\\lenovo\\\\AppData\\\\Roaming\\\\npm\"; ng --version 2>&1)",
+      "PowerShell(npm install -g @angular/cli@17 2>&1)",
+      "PowerShell($pid8080 = \\(Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue\\).OwningProcess | Select-Object -First 1; if \\($pid8080\\) { Write-Output \"Killing PID $pid8080\"; Stop-Process -Id $pid8080 -Force } else { Write-Output \"Nothing on 8080\" })",
+      "PowerShell($ng4200 = \\(Get-NetTCPConnection -LocalPort 4200 -ErrorAction SilentlyContinue\\).OwningProcess | Select-Object -First 1; if \\($ng4200\\) { \"Angular dev server already running on 4200 \\(PID $ng4200\\)\" } else { \"4200 is free — need to start ng serve\" })",
+      "PowerShell($pid8080 = \\(Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue\\).OwningProcess | Select-Object -First 1; if \\($pid8080\\) { Stop-Process -Id $pid8080 -Force; Write-Output \"Killed PID $pid8080\" } else { Write-Output \"Port 8080 was free\" }; Start-Sleep -Seconds 2)",
+      "PowerShell(Set-Location \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\"; Start-Process -FilePath \".\\\\mvnw.cmd\" -ArgumentList \"spring-boot:run\" -RedirectStandardOutput \"$env:TEMP\\\\sb_out.txt\" -RedirectStandardError \"$env:TEMP\\\\sb_err.txt\"; Write-Output \"Backend starting...\"; Start-Sleep -Seconds 30; $out = Get-Content \"$env:TEMP\\\\sb_out.txt\" -ErrorAction SilentlyContinue; $out | Select-String \"Started|ERROR|FAILED|Tomcat started\" | Select-Object -Last 10)",
+      "PowerShell(cd \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\"; Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \".\\\\mvnw.cmd spring-boot:run 2>&1\" -WindowStyle Normal)",
+      "PowerShell($apiKey = \"AIzaSyAp0JtAFdVE5NqMkAFTCpgf6kEvewASYjE\"; $body = '{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Hello\"}]}]}'; try { $r = Invoke-RestMethod -Uri \"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$apiKey\" -Method POST -Body $body -ContentType \"application/json\" -TimeoutSec 30; $r | ConvertTo-Json -Depth 3 } catch { $_.Exception.Response.StatusCode.value__; $_.Exception.Message })",
+      "PowerShell(cd \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\"; Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \".\\\\mvnw.cmd spring-boot:run 2>&1\" -WindowStyle Normal; \"Spring Boot starting...\")",
+      "Bash(curl -s http://localhost:8080/api/agent/chat)",
+      "PowerShell($body = '{\"question\":\"what is the leave policy?\",\"tenant\":\"global\"}'; try { $r = Invoke-RestMethod -Uri \"http://localhost:8080/api/agent/chat\" -Method POST -Body $body -ContentType \"application/json\" -TimeoutSec 90; \"Answer: \" + $r.answer.Substring\\(0, [Math]::Min\\(200, $r.answer.Length\\)\\); \"Sources: \" + \\($r.policySources -join \", \"\\) } catch { \"Error: \" + $_.Exception.Message })",
+      "PowerShell($pids = \\(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess; foreach \\($p in $pids\\) { Stop-Process -Id $p -Force }; Start-Sleep -Seconds 2; cd \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\"; Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \".\\\\mvnw.cmd spring-boot:run 2>&1\" -WindowStyle Normal; \"Restarted\")",
+      "Bash(sleep 90 && grep -E \"DEBUG|ERROR|Gemini|gemini|400|error\" /tmp/springboot.log 2>/dev/null | tail -50)",
+      "Read(//tmp/**)",
+      "PowerShell($pids = \\(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue\\).OwningProcess; if \\($pids\\) { \"Running: $pids\" } else { \"Not running\" })",
+      "PowerShell(Rename-Item \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\policy-search\" \"backend\")",
+      "PowerShell(Rename-Item \"C:\\\\Users\\\\lenovo\\\\Desktop\\\\policy-search\\\\lumina-hr\" \"frontend\")"
+    ]
+  }
+}

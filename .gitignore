@@ -1,0 +1,29 @@
+# ========================
+# Backend (Spring Boot)
+# ========================
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/*.log
+backend/hs_err_pid*.log
+
+# ========================
+# Frontend (Angular)
+# ========================
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# ========================
+# IDE / OS
+# ========================
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ========================
+# Sensitive / local config
+# ========================
+*.env
+.env

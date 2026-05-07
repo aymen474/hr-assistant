@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy Search</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 16px;
+      color: #1a1a2e;
+    }
+
+    .container { width: 100%; max-width: 740px; }
+
+    header { margin-bottom: 36px; }
+    header h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; }
+    header p  { margin-top: 6px; color: #555; font-size: 0.95rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border: 1.5px solid #dde1e8;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #1a1a2e;
+    }
+    textarea:focus { border-color: #5c6bc0; }
+
+    .btn-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+
+    button {
+      background: #5c6bc0;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover:not(:disabled) { background: #3f51b5; transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { background: #b0bec5; cursor: not-allowed; }
+
+    .hint { font-size: 0.8rem; color: #aaa; }
+
+    /* Spinner */
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: #888;
+      font-size: 0.9rem;
+      padding: 8px 0;
+    }
+    .loader.show { display: flex; }
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2.5px solid #e0e0e0;
+      border-top-color: #5c6bc0;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error */
+    .error-box {
+      display: none;
+      background: #fff3f3;
+      border: 1px solid #ffcdd2;
+      border-radius: 10px;
+      padding: 16px 20px;
+      color: #c62828;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+    .error-box.show { display: block; }
+
+    /* Result */
+    .result-card { display: none; }
+    .result-card.show { display: block; }
+
+    .answer-text {
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: #1a1a2e;
+      white-space: pre-wrap;
+    }
+
+    .sources-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #eef0f4;
+    }
+    .sources-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9e9e9e;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0f2ff;
+      color: #3f51b5;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin: 3px 4px 3px 0;
+    }
+    .score-badge {
+      background: #3f51b5;
+      color: #fff;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .chat-message {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .chat-message.user {
+      background: #e3f2fd;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+    .chat-message.agent {
+      background: #ede7f6;
+      align-self: flex-start;
+      margin-right: auto;
+    }
+    .chat-sources {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Policy Search</h1>
+      <p>Ask any question about company policies — the AI retrieves the relevant clauses and answers from the documents.</p>
+    </header>
+
+    <div class="card">
+      <textarea id="question" placeholder="e.g. How many days of annual leave am I entitled to?"></textarea>
+      <div class="btn-row">
+        <button id="askBtn" onclick="ask()">Ask</button>
+        <span class="hint">Ctrl + Enter to submit</span>
+      </div>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <span id="loaderText">Searching policies…</span>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="answer-text" id="answerText"></div>
+      <div class="sources-section" id="sourcesSection" style="display:none;">
+        <div class="sources-label">Sources</div>
+        <div id="sourcePills"></div>
+      </div>
+    </div>
+
+    <div class="card" id="conversationCard">
+      <h2>Conversation</h2>
+      <div id="conversationHistory" style="max-height: 400px; overflow-y: auto; border: 1px solid #dde1e8; border-radius: 10px; padding: 14px; background: #fff;">
+        <!-- Chat messages will be dynamically added here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('question').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask();
+    });
+
+    const loaderMessages = [
+      'Searching policies…',
+      'Analysing policy summary…',
+      'Retrieving relevant clauses…',
+      'Generating answer…'
+    ];
+
+    const conversationHistoryDiv = document.getElementById('conversationHistory');
+
+    async function ask() {
+      const question = document.getElementById('question').value.trim();
+      if (!question) return;
+
+      const btn        = document.getElementById('askBtn');
+      const loader     = document.getElementById('loader');
+      const loaderText = document.getElementById('loaderText');
+      const errorBox   = document.getElementById('errorBox');
+      const resultCard = document.getElementById('resultCard');
+
+      btn.disabled = true;
+      errorBox.classList.remove('show');
+      resultCard.classList.remove('show');
+      loader.classList.add('show');
+
+      // Add the user's question to the chat interface
+      const userMessage = document.createElement('div');
+      userMessage.className = 'chat-message user';
+      userMessage.textContent = question;
+      conversationHistoryDiv.appendChild(userMessage);
+
+      // Cycle through loading messages to reflect the 3-step agent process
+      let msgIdx = 0;
+      loaderText.textContent = loaderMessages[0];
+      const msgInterval = setInterval(() => {
+        msgIdx = (msgIdx + 1) % loaderMessages.length;
+        loaderText.textContent = loaderMessages[msgIdx];
+      }, 3000);
+
+      try {
+        const res = await fetch('/api/agent/chat', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ question, tenant: 'global' })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ message: res.statusText }));
+          throw new Error(err.message || `Server error ${res.status}`);
+        }
+
+        const data = await res.json();
+
+        // Add the agent's response to the chat interface
+        const agentMessage = document.createElement('div');
+        agentMessage.className = 'chat-message agent';
+        agentMessage.innerHTML = `<p>${data.answer || 'No answer generated.'}</p>`;
+
+        if (data.policySources && data.policySources.length > 0) {
+          const sources = document.createElement('div');
+          sources.className = 'chat-sources';
+          sources.innerHTML = '<strong>Sources:</strong> ' + data.policySources.join(', ');
+          agentMessage.appendChild(sources);
+        }
+
+        conversationHistoryDiv.appendChild(agentMessage);
+
+        // Scroll to the bottom of the chat
+        conversationHistoryDiv.scrollTop = conversationHistoryDiv.scrollHeight;
+      } catch (err) {
+        errorBox.textContent = 'Error: ' + err.message;
+        errorBox.classList.add('show');
+      } finally {
+        clearInterval(msgInterval);
+        loader.classList.remove('show');
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
